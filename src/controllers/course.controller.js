@@ -2,7 +2,7 @@ const courseModel = require("../models/course.model");
 const jwt = require("jsonwebtoken");
 
 async function createCourse(req, res) {
-    const { title, description, instructor, duration } = req.body;
+    const { title, description, thumbnail, category, level, price } = req.body;
 
     const decodedToken = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
 
@@ -13,8 +13,11 @@ async function createCourse(req, res) {
     const course = await courseModel.create({
         title,
         description,
-        instructor,
-        duration
+        thumbnail,
+        instructor: decodedToken.id,
+        category,
+        level,
+        price
     });
 
     res.status(201).json({
@@ -23,14 +26,18 @@ async function createCourse(req, res) {
             id: course._id,
             title: course.title,
             description: course.description,
+            thumbnail: course.thumbnail,
             instructor: course.instructor,
-            duration: course.duration
+            category: course.category,
+            level: course.level,
+            price: course.price,
+            isPublished: course.isPublished
         }
     });
 }
 
 async function getCourses(req, res) {
-    const courses = await courseModel.find();
+    const courses = await courseModel.find().populate("instructor");
 
     res.status(200).json({
         message: "Courses retrieved successfully",
@@ -38,8 +45,12 @@ async function getCourses(req, res) {
             id: course._id,
             title: course.title,
             description: course.description,
+            thumbnail: course.thumbnail,
             instructor: course.instructor,
-            duration: course.duration
+            category: course.category,
+            level: course.level,
+            price: course.price,
+            isPublished: course.isPublished
         }))
     });
 }
@@ -53,8 +64,8 @@ async function updateCourse(req, res) {
     }
 
     const { id } = req.params;
-    const { title, description, instructor, duration } = req.body;
-    const course = await courseModel.findByIdAndUpdate(id, { title, description, instructor, duration }, { new: true });
+    const { title, description, thumbnail, category, level, price, isPublished } = req.body;
+    const course = await courseModel.findByIdAndUpdate(id, { title, description, thumbnail, category, level, price, isPublished }, { new: true });
 
     res.status(200).json({
         message: "Course updated successfully",
@@ -62,15 +73,19 @@ async function updateCourse(req, res) {
             id: course._id,
             title: course.title,
             description: course.description,
+            thumbnail: course.thumbnail,
             instructor: course.instructor,
-            duration: course.duration
+            category: course.category,
+            level: course.level,
+            price: course.price,
+            isPublished: course.isPublished
         }
     });
 }
 
 async function getCourseById(req, res) {
     const { id } = req.params;
-    const course = await courseModel.findById(id);
+    const course = await courseModel.findById(id).populate("instructor");
 
     if (!course) {
         return res.status(404).json({ message: "Course not found" });
@@ -82,8 +97,12 @@ async function getCourseById(req, res) {
             id: course._id,
             title: course.title,
             description: course.description,
+            thumbnail: course.thumbnail,
             instructor: course.instructor,
-            duration: course.duration
+            category: course.category,
+            level: course.level,
+            price: course.price,
+            isPublished: course.isPublished
         }
     });
 }

@@ -5,10 +5,10 @@ const router = express.Router();
 
 router.post("/courses/:courseId/enroll", enrollmentController.enrollInCourse);
 
-router.get("/enrollments/my-courses", enrollmentController.getMyCourses);
+router.get("/enrollments/my-courses", enrollmentController.getEnrollments);
 
-router.put("/enrollments/:courseId", enrollmentController.updateEnrollment);
+router.put("/enrollments/:id", enrollmentController.updateEnrollment);
 
-router.patch("/enrollments/:courseId/progress", enrollmentController.updateProgress);
+router.patch("/enrollments/:id/progress", enrollmentController.updateProgress);
 
 module.exports = router;
